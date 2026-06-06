@@ -1,0 +1,14 @@
+IMC
+Circunferencia_Cintura
+PB
+PCT
+CMB
+AMB
+AGB
+edad
+relacion_Cintura_IMC
+relacion_PB_IMC
+relacion_AGB_CMB
+indice_muscular
+percentil_IMC
+percentil_PB

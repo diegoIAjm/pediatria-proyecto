@@ -319,3 +319,61 @@ def predecir_riesgo_paciente(
         "tendencia": tendencia,
         "historial_riesgos": resultados_por_evaluacion
     }
+
+
+
+@router.post("/diagnostico-modelo")
+def diagnostico_modelo(current_user: Usuario = Depends(get_current_user)):
+    """Endpoint para diagnosticar qué está haciendo el modelo"""
+    
+    # Caso 1: Paciente normal (IMC 20.8)
+    datos_normal = {
+        'imc': 20.8,
+        'edad': 12,
+        'genero': 'M',
+        'perimetro_cintura': 70,
+        'perimetro_braquial': 25,
+        'pliegue_tricipital': 14,
+        'circunferencia_muscular_brazo': 21,
+        'area_muscular_brazo': 38,
+        'area_grasa_brazo': 16,
+    }
+    
+    # Caso 2: Paciente con sobrepeso (IMC 27)
+    datos_sobrepeso = {
+        'imc': 27.0,
+        'edad': 12,
+        'genero': 'M',
+        'perimetro_cintura': 85,
+        'perimetro_braquial': 28,
+        'pliegue_tricipital': 18,
+        'circunferencia_muscular_brazo': 22,
+        'area_muscular_brazo': 42,
+        'area_grasa_brazo': 22,
+    }
+    
+    # Calcular características que genera el ml_service
+    carac_normal = ml_service.calcular_caracteristicas(datos_normal)
+    carac_sobrepeso = ml_service.calcular_caracteristicas(datos_sobrepeso)
+    
+    # Predecir
+    resultado_normal = ml_service.predecir(datos_normal)
+    resultado_sobrepeso = ml_service.predecir(datos_sobrepeso)
+    
+    return {
+        "paciente_normal": {
+            "datos_entrada": datos_normal,
+            "caracteristicas_calculadas": carac_normal,
+            "prediccion": resultado_normal
+        },
+        "paciente_sobrepeso": {
+            "datos_entrada": datos_sobrepeso,
+            "caracteristicas_calculadas": carac_sobrepeso,
+            "prediccion": resultado_sobrepeso
+        },
+        "diagnostico": {
+            "mensaje": "Si el sobrepeso da 'Bajo Riesgo', el modelo está mal",
+            "esperado_normal": "Bajo Riesgo",
+            "esperado_sobrepeso": "Riesgo Moderado o Alto Riesgo"
+        }
+    }
